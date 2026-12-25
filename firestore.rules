@@ -1,0 +1,300 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Reusable Primitives ----
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isHexColor(val) {
+      return val is string
+        && val.size() == 7
+        && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isUrlOrEmpty(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list
+        && listVal.size() <= maxItems
+        && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidObjectList(listVal, maxItems) {
+      return listVal is list
+        && listVal.size() <= maxItems
+        && (listVal.size() == 0 || listVal[0] is map);
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'handle',
+          'bio',
+          'avatarUrl',
+          'favoriteGenres',
+          'shelfWood',
+          'shelfDecor',
+          'isPublicProfile',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'handle',
+          'bio',
+          'avatarUrl',
+          'favoriteGenres',
+          'shelfWood',
+          'shelfDecor',
+          'isPublicProfile',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isStringBounded(data.displayName, 1, 60)
+        && isStringBounded(data.handle, 2, 30)
+        && data.handle.matches('^[a-z0-9_\\-]+$')
+        && isStringBounded(data.bio, 0, 280)
+        && isUrlOrEmpty(data.avatarUrl, 600)
+        && isValidStringList(data.favoriteGenres, 5)
+        && data.shelfWood in ['honey-oak', 'warm-walnut', 'whitewash', 'rosewood', 'sage-painted']
+        && isValidStringList(data.shelfDecor, 12)
+        && data.isPublicProfile is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMovieBook(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'ownerName',
+          'title',
+          'year',
+          'genre',
+          'posterUrl',
+          'rating',
+          'opinion',
+          'favoriteQuote',
+          'moodTag',
+          'watchedDate',
+          'watchedWith',
+          'isPublic',
+          'coverColor',
+          'spineColor',
+          'accentColor',
+          'spineDesign',
+          'titleFont',
+          'pageTexture',
+          'memories',
+          'memoriesLayout',
+          'decorations',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'ownerName',
+          'title',
+          'year',
+          'genre',
+          'tmdbId',
+          'posterUrl',
+          'rating',
+          'opinion',
+          'favoriteQuote',
+          'moodTag',
+          'watchedDate',
+          'watchedWith',
+          'isPublic',
+          'coverColor',
+          'spineColor',
+          'accentColor',
+          'spineDesign',
+          'titleFont',
+          'pageTexture',
+          'memories',
+          'memoriesLayout',
+          'decorations',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isStringBounded(data.ownerName, 1, 60)
+        && isStringBounded(data.title, 1, 120)
+        && isStringBounded(data.year, 0, 10)
+        && isStringBounded(data.genre, 1, 40)
+        && (!('tmdbId' in data) || (data.tmdbId is number && data.tmdbId >= 0))
+        && isUrlOrEmpty(data.posterUrl, 600)
+        && data.rating is number
+        && data.rating >= 0.5
+        && data.rating <= 5
+        && isStringBounded(data.opinion, 0, 4000)
+        && isStringBounded(data.favoriteQuote, 0, 500)
+        && isStringBounded(data.moodTag, 0, 40)
+        && isStringBounded(data.watchedDate, 0, 20)
+        && isStringBounded(data.watchedWith, 0, 100)
+        && data.isPublic is bool
+        && isHexColor(data.coverColor)
+        && isHexColor(data.spineColor)
+        && isHexColor(data.accentColor)
+        && data.spineDesign in ['classic', 'linen', 'banded', 'botanical', 'minimal', 'gilded']
+        && data.titleFont in ['caveat', 'patrick', 'playfair', 'fraunces', 'dm-sans']
+        && data.pageTexture in ['cream', 'blush', 'sage', 'grid', 'lined']
+        && isValidObjectList(data.memories, 12)
+        && data.memoriesLayout in ['polaroid', 'collage']
+        && isValidObjectList(data.decorations, 30)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFollow(data, followId) {
+      return data.keys().hasAll(['followerId', 'followingId', 'createdAt'])
+        && data.keys().hasOnly(['followerId', 'followingId', 'createdAt'])
+        && isValidId(data.followerId)
+        && isValidId(data.followingId)
+        && data.followerId == request.auth.uid
+        && data.followerId != data.followingId
+        && followId == data.followerId + '_' + data.followingId
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Users (Public non-PII profiles + shelf customization) ----
+    match /users/{userId} {
+      allow get: if isValidId(userId)
+        && ((isSignedIn() && request.auth.uid == userId) || existing().isPublicProfile == true);
+
+      allow list: if resource.data.isPublicProfile == true
+        || (isSignedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'handle', 'bio', 'avatarUrl', 'favoriteGenres', 'isPublicProfile', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'shelfWood', 'shelfDecor', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+    }
+
+    // ---- Movie Diary Books ----
+    match /books/{bookId} {
+      allow get: if isValidId(bookId)
+        && (existing().isPublic == true || (isSignedIn() && existing().ownerId == request.auth.uid));
+
+      allow list: if resource.data.isPublic == true
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if isVerified()
+        && isValidId(bookId)
+        && isValidMovieBook(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(bookId)
+        && existing().ownerId == request.auth.uid
+        && isValidMovieBook(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'ownerName', 'title', 'year', 'genre', 'tmdbId', 'posterUrl',
+            'rating', 'opinion', 'favoriteQuote', 'moodTag', 'watchedDate',
+            'watchedWith', 'isPublic', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'coverColor', 'spineColor', 'accentColor', 'spineDesign',
+            'titleFont', 'pageTexture', 'isPublic', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'memories', 'memoriesLayout', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'decorations', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerified()
+        && isValidId(bookId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // ---- Social Follows ----
+    match /follows/{followId} {
+      allow get: if isSignedIn()
+        && isValidId(followId)
+        && (existing().followerId == request.auth.uid || existing().followingId == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && (resource.data.followerId == request.auth.uid || resource.data.followingId == request.auth.uid);
+
+      allow create: if isVerified()
+        && isValidId(followId)
+        && isValidFollow(incoming(), followId)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(incoming().followingId));
+
+      allow update: if false;
+
+      allow delete: if isVerified()
+        && isValidId(followId)
+        && existing().followerId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,346 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FAF5EC;
+  --color-linen: #F2EAE0;
+  --color-paper: #FFFDF9;
+  --color-ink: #2F2520;
+  --color-walnut: #6B5B53;
+  --color-hairline: #E2D6C7;
+  --color-rose: #9A4E50;
+  --color-rose-hover: #833F41;
+  --color-rose-soft: #C98A8B;
+  --color-rose-tint: #F5E6E4;
+  --color-sage: #4B664D;
+  --color-sage-hover: #3C533E;
+  --color-sage-soft: #8BA38C;
+  --color-sage-tint: #E7EEE6;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+  --font-patrick: "Patrick Hand", cursive;
+  --font-serif-book: "Playfair Display", Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: #FAF5EC;
+    color: #2F2520;
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #FAF5EC;
+    background-image:
+      radial-gradient(rgba(107, 91, 83, 0.06) 0.7px, transparent 0.7px),
+      radial-gradient(rgba(184, 107, 107, 0.035) 0.8px, transparent 0.8px);
+    background-size: 26px 26px, 44px 44px;
+    background-position: 0 0, 13px 17px;
+  }
+}
+
+/* Font utility helpers for customizable book titles & notes */
+.book-font-caveat {
+  font-family: "Caveat", cursive;
+}
+.book-font-patrick {
+  font-family: "Patrick Hand", cursive;
+}
+.book-font-playfair {
+  font-family: "Playfair Display", Georgia, serif;
+}
+.book-font-fraunces {
+  font-family: "Fraunces", Georgia, serif;
+}
+.book-font-dm-sans {
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Open book paper textures */
+.paper-texture-cream {
+  background-color: #FFFDF8;
+  background-image:
+    radial-gradient(rgba(139, 115, 92, 0.06) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 252, 245, 0.9), rgba(247, 239, 226, 0.75));
+  background-size: 20px 20px, 100% 100%;
+}
+
+.paper-texture-blush {
+  background-color: #FDF5F3;
+  background-image:
+    radial-gradient(rgba(154, 78, 80, 0.065) 1px, transparent 0),
+    linear-gradient(180deg, rgba(253, 246, 244, 0.95), rgba(246, 232, 229, 0.82));
+  background-size: 22px 22px, 100% 100%;
+}
+
+.paper-texture-sage {
+  background-color: #F4F7F2;
+  background-image:
+    radial-gradient(rgba(75, 102, 77, 0.07) 1px, transparent 0),
+    linear-gradient(180deg, rgba(245, 248, 243, 0.95), rgba(232, 239, 230, 0.82));
+  background-size: 22px 22px, 100% 100%;
+}
+
+.paper-texture-grid {
+  background-color: #FFFDF8;
+  background-image:
+    linear-gradient(to right, rgba(107, 91, 83, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(107, 91, 83, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.paper-texture-lined {
+  background-color: #FFFDF8;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 29px,
+      rgba(154, 78, 80, 0.14) 30px
+    );
+}
+
+/* Cozy wooden shelf finishes */
+.shelf-wood-honey-oak {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(120, 78, 40, 0.05) 0px,
+      rgba(120, 78, 40, 0.05) 14px,
+      transparent 14px,
+      transparent 38px
+    ),
+    linear-gradient(180deg, #CFA272 0%, #BA8A58 28%, #A27242 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 240, 214, 0.45),
+    inset 0 -3px 6px rgba(68, 39, 14, 0.25),
+    0 12px 24px -10px rgba(47, 37, 32, 0.35);
+}
+
+.shelf-wood-warm-walnut {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(45, 24, 14, 0.12) 0px,
+      rgba(45, 24, 14, 0.12) 12px,
+      transparent 12px,
+      transparent 34px
+    ),
+    linear-gradient(180deg, #7C553D 0%, #654330 30%, #4E3223 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 224, 194, 0.22),
+    inset 0 -3px 8px rgba(28, 14, 8, 0.42),
+    0 12px 24px -10px rgba(47, 37, 32, 0.42);
+}
+
+.shelf-wood-whitewash {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(148, 134, 120, 0.06) 0px,
+      rgba(148, 134, 120, 0.06) 18px,
+      transparent 18px,
+      transparent 46px
+    ),
+    linear-gradient(180deg, #EFE7DB 0%, #E2D7C7 34%, #D2C3AF 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.65),
+    inset 0 -3px 6px rgba(107, 91, 83, 0.18),
+    0 12px 22px -10px rgba(47, 37, 32, 0.22);
+}
+
+.shelf-wood-rosewood {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(62, 24, 28, 0.1) 0px,
+      rgba(62, 24, 28, 0.1) 14px,
+      transparent 14px,
+      transparent 38px
+    ),
+    linear-gradient(180deg, #8F5B58 0%, #784745 30%, #5F3635 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 224, 220, 0.25),
+    inset 0 -3px 8px rgba(40, 14, 16, 0.38),
+    0 12px 24px -10px rgba(47, 37, 32, 0.38);
+}
+
+.shelf-wood-sage-painted {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(48, 66, 50, 0.06) 0px,
+      rgba(48, 66, 50, 0.06) 20px,
+      transparent 20px,
+      transparent 48px
+    ),
+    linear-gradient(180deg, #A3B39F 0%, #8EA08A 32%, #768872 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(242, 248, 240, 0.45),
+    inset 0 -3px 6px rgba(42, 56, 44, 0.24),
+    0 12px 22px -10px rgba(47, 37, 32, 0.25);
+}
+
+.shelf-back-honey-oak {
+  background: linear-gradient(180deg, rgba(235, 221, 200, 0.55) 0%, rgba(214, 193, 164, 0.38) 100%);
+}
+.shelf-back-warm-walnut {
+  background: linear-gradient(180deg, rgba(96, 68, 52, 0.14) 0%, rgba(72, 48, 36, 0.24) 100%);
+}
+.shelf-back-whitewash {
+  background: linear-gradient(180deg, rgba(246, 241, 232, 0.72) 0%, rgba(232, 224, 212, 0.52) 100%);
+}
+.shelf-back-rosewood {
+  background: linear-gradient(180deg, rgba(143, 91, 88, 0.12) 0%, rgba(114, 68, 68, 0.2) 100%);
+}
+.shelf-back-sage-painted {
+  background: linear-gradient(180deg, rgba(154, 174, 152, 0.18) 0%, rgba(124, 146, 122, 0.24) 100%);
+}
+
+/* Book spine realistic curved highlight */
+.spine-lighting {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.08) 18%,
+    rgba(0, 0, 0, 0.0) 50%,
+    rgba(0, 0, 0, 0.16) 86%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+}
+
+.spine-linen-weave {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.06) 0px,
+      rgba(0, 0, 0, 0.06) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Washi tape textures */
+.washi-tape-edge {
+  clip-path: polygon(
+    2% 0%, 98% 0%, 100% 18%, 97% 36%, 100% 56%, 98% 76%, 100% 100%,
+    2% 100%, 0% 82%, 3% 62%, 0% 42%, 2% 20%
+  );
+}
+
+/* Polaroid frame styling */
+.polaroid-frame {
+  background: #FFFDF9;
+  padding: 10px 10px 30px 10px;
+  box-shadow:
+    0 8px 20px -8px rgba(47, 37, 32, 0.28),
+    0 2px 6px -2px rgba(47, 37, 32, 0.14);
+}
+
+/* 3D Page-Flip Book Animations */
+.book-stage {
+  perspective: 2200px;
+}
+
+.book-gutter {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(47, 37, 32, 0.04) 40%,
+    rgba(47, 37, 32, 0.14) 50%,
+    rgba(47, 37, 32, 0.04) 60%,
+    transparent 100%
+  );
+}
+
+@keyframes pageFlipForward {
+  0% {
+    opacity: 0.35;
+    transform: rotateY(-18deg) translateX(18px) scale(0.985);
+  }
+  50% {
+    opacity: 0.92;
+    transform: rotateY(4deg) translateX(-4px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+@keyframes pageFlipBackward {
+  0% {
+    opacity: 0.35;
+    transform: rotateY(18deg) translateX(-18px) scale(0.985);
+  }
+  50% {
+    opacity: 0.92;
+    transform: rotateY(-4deg) translateX(4px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+@keyframes bookOpenEntrance {
+  0% {
+    opacity: 0;
+    transform: perspective(1800px) rotateY(-14deg) scale(0.94) translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) scale(1) translateY(0);
+  }
+}
+
+.animate-page-next {
+  transform-origin: left center;
+  animation: pageFlipForward 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-page-prev {
+  transform-origin: right center;
+  animation: pageFlipBackward 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-book-open {
+  animation: bookOpenEntrance 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Soft fairy light glow */
+@keyframes softTwinkle {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.fairy-glow {
+  animation: softTwinkle 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-next,
+  .animate-page-prev,
+  .animate-book-open,
+  .fairy-glow {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Safe-area bottom padding helper for mobile bottom tabs */
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px);
+}

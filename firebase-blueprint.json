@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public, non-PII profile and bookshelf customization settings for a Reel Diary member.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Public display name shown on the shelf and profile."
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "description": "Lowercase unique-style handle for discovery."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 280,
+          "description": "Short personal bio about film taste."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "URL to the user's avatar image."
+        },
+        "favoriteGenres": {
+          "type": "array",
+          "description": "Up to 5 favorite film genres."
+        },
+        "shelfWood": {
+          "type": "string",
+          "enum": ["honey-oak", "warm-walnut", "whitewash", "rosewood", "sage-painted"],
+          "description": "Selected wooden bookshelf finish."
+        },
+        "shelfDecor": {
+          "type": "array",
+          "description": "Up to 12 selected shelf decor item identifiers."
+        },
+        "isPublicProfile": {
+          "type": "boolean",
+          "description": "Whether this profile appears in public discovery."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "handle",
+        "bio",
+        "avatarUrl",
+        "favoriteGenres",
+        "shelfWood",
+        "shelfDecor",
+        "isPublicProfile",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MovieBook": {
+      "title": "MovieBook",
+      "description": "A single customized movie diary book on a user's shelf.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who owns this book."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Snapshot display name of the owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Movie title."
+        },
+        "year": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Release year."
+        },
+        "genre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Primary film genre."
+        },
+        "tmdbId": {
+          "type": "number",
+          "description": "Optional TMDB numeric movie ID."
+        },
+        "posterUrl": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Movie poster image URL."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Star rating from 0.5 to 5.0."
+        },
+        "opinion": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Personal reflection and how the movie made the viewer feel."
+        },
+        "favoriteQuote": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Favorite quote from the movie."
+        },
+        "moodTag": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Emotional mood tag for the screening."
+        },
+        "watchedDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "ISO date string (YYYY-MM-DD) when watched."
+        },
+        "watchedWith": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Who the movie was watched with."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether friends and visitors can see this book."
+        },
+        "coverColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex color for the front cover."
+        },
+        "spineColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex color for the book spine."
+        },
+        "accentColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex color for foil/title ink on spine and cover."
+        },
+        "spineDesign": {
+          "type": "string",
+          "enum": ["classic", "linen", "banded", "botanical", "minimal", "gilded"],
+          "description": "Decorative spine motif style."
+        },
+        "titleFont": {
+          "type": "string",
+          "enum": ["caveat", "patrick", "playfair", "fraunces", "dm-sans"],
+          "description": "Font family used for the book spine and cover title."
+        },
+        "pageTexture": {
+          "type": "string",
+          "enum": ["cream", "blush", "sage", "grid", "lined"],
+          "description": "Paper texture theme inside the open book."
+        },
+        "memories": {
+          "type": "array",
+          "description": "Up to 12 polaroid/collage memory entries (URLs and captions)."
+        },
+        "memoriesLayout": {
+          "type": "string",
+          "enum": ["polaroid", "collage"],
+          "description": "Layout mode for the memories spread."
+        },
+        "decorations": {
+          "type": "array",
+          "description": "Up to 30 drag-and-drop washi tape, stickers, stars, doodles, and notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the book was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the book was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "title",
+        "year",
+        "genre",
+        "posterUrl",
+        "rating",
+        "opinion",
+        "favoriteQuote",
+        "moodTag",
+        "watchedDate",
+        "watchedWith",
+        "isPublic",
+        "coverColor",
+        "spineColor",
+        "accentColor",
+        "spineDesign",
+        "titleFont",
+        "pageTexture",
+        "memories",
+        "memoriesLayout",
+        "decorations",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "A social follow edge from followerId to followingId.",
+      "type": "object",
+      "properties": {
+        "followerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user following someone."
+        },
+        "followingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user being followed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when followed."
+        }
+      },
+      "required": ["followerId", "followingId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public, non-PII profile and bookshelf customization settings."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/MovieBook" },
+      "description": "Customized movie diary books with privacy control."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "Social follow edges using deterministic ID followerId_followingId."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Reel Diary",
+  "description": "An aesthetic movie diary where every film lives as a customized book on a cozy wooden shelf, complete with page-flip journaling, polaroid memories, stickers, TMDB search, and social shelves.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
