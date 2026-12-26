@@ -16,6 +16,27 @@ import {
 import {getDownloadURL, ref, uploadBytes} from 'firebase/storage';
 import {auth, db, handleFirestoreError, OperationType, storage} from '../firebase';
 import {STARTER_BOOKS_DATA, COZY_AVATAR_URL} from '../data/showcaseBooks';
+
+function requireDb() {
+  if (!db) {
+    throw new Error('Cloud Discover is offline in this build. Your local shelf still works.');
+  }
+  return db;
+}
+
+function requireAuth() {
+  if (!auth) {
+    throw new Error('Cloud sync is not configured for this build.');
+  }
+  return auth;
+}
+
+function requireStorage() {
+  if (!storage) {
+    throw new Error('Cloud storage is not configured for this build.');
+  }
+  return storage;
+}
 import {
   isValidHexColor,
   type DecorationItem,
@@ -94,7 +115,8 @@ export async function ensureUserProfile(
 ): Promise<UserProfile> {
   const path = `users/${uid}`;
   try {
-    const snap = await getDoc(doc(db, 'users', uid));
+    const database = requireDb();
+    const snap = await getDoc(doc(database, 'users', uid));
     if (snap.exists()) {
       return snap.data() as UserProfile;
     }
@@ -113,7 +135,7 @@ export async function ensureUserProfile(
       isPublicProfile: true,
     };
 
-    await setDoc(doc(db, 'users', uid), {
+    await setDoc(doc(database, 'users', uid), {
       ...newProfile,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -126,7 +148,7 @@ export async function ensureUserProfile(
 
 export async function getUserProfile(uid: string): Promise<UserProfile | null> {
   try {
-    const snap = await getDoc(doc(db, 'users', uid));
+    const snap = await getDoc(doc(requireDb(), 'users', uid));
     return snap.exists() ? (snap.data() as UserProfile) : null;
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, `users/${uid}`);
@@ -146,7 +168,7 @@ export async function updateUserProfileDetails(
 ): Promise<void> {
   const path = `users/${uid}`;
   try {
-    await updateDoc(doc(db, 'users', uid), {
+    await updateDoc(doc(requireDb(), 'users', uid), {
       displayName: clampStr(updates.displayName, 60) || 'Film Lover',
       handle: sanitizeHandle(updates.handle),
       bio: clampStr(updates.bio, 280),
@@ -167,7 +189,7 @@ export async function updateShelfAppearance(
 ): Promise<void> {
   const path = `users/${uid}`;
   try {
-    await updateDoc(doc(db, 'users', uid), {
+    await updateDoc(doc(requireDb(), 'users', uid), {
       shelfWood,
       shelfDecor: shelfDecor.slice(0, 12),
       updatedAt: serverTimestamp(),
@@ -180,7 +202,7 @@ export async function updateShelfAppearance(
 export async function listMyBooks(uid: string): Promise<MovieBook[]> {
   try {
     const q = query(
-      collection(db, 'books'),
+      collection(requireDb(), 'books'),
       where('ownerId', '==', uid),
       limit(100),
     );
@@ -192,6 +214,7 @@ export async function listMyBooks(uid: string): Promise<MovieBook[]> {
 }
 
 export async function listPublicBooksByOwner(ownerId: string): Promise<MovieBook[]> {
+  if (!db) return [];
   try {
     const q = query(
       collection(db, 'books'),
@@ -207,6 +230,7 @@ export async function listPublicBooksByOwner(ownerId: string): Promise<MovieBook
 }
 
 export async function listPublicProfiles(): Promise<UserProfile[]> {
+  if (!db) return [];
   try {
     const q = query(
       collection(db, 'users'),
@@ -221,6 +245,7 @@ export async function listPublicProfiles(): Promise<UserProfile[]> {
 }
 
 export async function listRecentPublicBooks(): Promise<MovieBook[]> {
+  if (!db) return [];
   try {
     const q = query(
       collection(db, 'books'),
@@ -237,7 +262,7 @@ export async function listRecentPublicBooks(): Promise<MovieBook[]> {
 export async function createMovieBook(
   input: Omit<MovieBook, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>,
 ): Promise<MovieBook> {
-  const uid = auth.currentUser?.uid;
+  const uid = requireAuth().currentUser?.uid;
   if (!uid) throw new Error('Please sign in first to add movies to your shelf.');
 
   const payload: Record<string, unknown> = {
@@ -272,7 +297,7 @@ export async function createMovieBook(
   }
 
   try {
-    const refDoc = await addDoc(collection(db, 'books'), payload);
+    const refDoc = await addDoc(collection(requireDb(), 'books'), payload);
     return {
       ...(payload as Omit<MovieBook, 'id'>),
       id: refDoc.id,
@@ -320,7 +345,7 @@ export async function updateBookEntry(
     payload.tmdbId = updates.tmdbId;
   }
   try {
-    await updateDoc(doc(db, 'books', bookId), payload);
+    await updateDoc(doc(requireDb(), 'books', bookId), payload);
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `books/${bookId}`);
   }
@@ -357,7 +382,7 @@ export async function updateBookCustomization(
     payload.isPublic = customization.isPublic;
   }
   try {
-    await updateDoc(doc(db, 'books', bookId), payload);
+    await updateDoc(doc(requireDb(), 'books', bookId), payload);
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `books/${bookId}`);
   }
@@ -369,7 +394,7 @@ export async function updateBookMemories(
   memoriesLayout: MemoriesLayout,
 ): Promise<void> {
   try {
-    await updateDoc(doc(db, 'books', bookId), {
+    await updateDoc(doc(requireDb(), 'books', bookId), {
       memories: sanitizeMemories(memories),
       memoriesLayout,
       updatedAt: serverTimestamp(),
@@ -384,7 +409,7 @@ export async function updateBookDecorations(
   decorations: DecorationItem[],
 ): Promise<void> {
   try {
-    await updateDoc(doc(db, 'books', bookId), {
+    await updateDoc(doc(requireDb(), 'books', bookId), {
       decorations: sanitizeDecorations(decorations),
       updatedAt: serverTimestamp(),
     });
@@ -395,7 +420,7 @@ export async function updateBookDecorations(
 
 export async function deleteMovieBook(bookId: string): Promise<void> {
   try {
-    await deleteDoc(doc(db, 'books', bookId));
+    await deleteDoc(doc(requireDb(), 'books', bookId));
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, `books/${bookId}`);
   }
@@ -404,13 +429,14 @@ export async function deleteMovieBook(bookId: string): Promise<void> {
 export async function seedStarterBooksForUser(
   ownerName: string,
 ): Promise<MovieBook[]> {
-  const uid = auth.currentUser?.uid;
+  const uid = requireAuth().currentUser?.uid;
   if (!uid) throw new Error('Please sign in first.');
 
-  const batch = writeBatch(db);
+  const database = requireDb();
+  const batch = writeBatch(database);
   const created: MovieBook[] = [];
   for (const starter of STARTER_BOOKS_DATA) {
-    const newRef = doc(collection(db, 'books'));
+    const newRef = doc(collection(database, 'books'));
     const data = {
       ...starter,
       ownerId: uid,
@@ -434,7 +460,7 @@ export async function seedStarterBooksForUser(
 export async function listMyFollowingIds(uid: string): Promise<string[]> {
   try {
     const q = query(
-      collection(db, 'follows'),
+      collection(requireDb(), 'follows'),
       where('followerId', '==', uid),
       limit(100),
     );
@@ -448,7 +474,7 @@ export async function listMyFollowingIds(uid: string): Promise<string[]> {
 export async function listMyFollowerIds(uid: string): Promise<string[]> {
   try {
     const q = query(
-      collection(db, 'follows'),
+      collection(requireDb(), 'follows'),
       where('followingId', '==', uid),
       limit(100),
     );
@@ -460,11 +486,11 @@ export async function listMyFollowerIds(uid: string): Promise<string[]> {
 }
 
 export async function followUser(targetUid: string): Promise<void> {
-  const uid = auth.currentUser?.uid;
+  const uid = requireAuth().currentUser?.uid;
   if (!uid || uid === targetUid) return;
   const followId = `${uid}_${targetUid}`;
   try {
-    await setDoc(doc(db, 'follows', followId), {
+    await setDoc(doc(requireDb(), 'follows', followId), {
       followerId: uid,
       followingId: targetUid,
       createdAt: serverTimestamp(),
@@ -475,11 +501,11 @@ export async function followUser(targetUid: string): Promise<void> {
 }
 
 export async function unfollowUser(targetUid: string): Promise<void> {
-  const uid = auth.currentUser?.uid;
+  const uid = requireAuth().currentUser?.uid;
   if (!uid || uid === targetUid) return;
   const followId = `${uid}_${targetUid}`;
   try {
-    await deleteDoc(doc(db, 'follows', followId));
+    await deleteDoc(doc(requireDb(), 'follows', followId));
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, `follows/${followId}`);
   }
@@ -490,7 +516,7 @@ export async function uploadBookMemoryImage(
   bookId: string,
   file: File,
 ): Promise<string> {
-  const uid = auth.currentUser?.uid;
+  const uid = requireAuth().currentUser?.uid;
   if (!uid) throw new Error('Sign in with Google to upload photos to cloud storage.');
   if (!file.type.startsWith('image/')) {
     throw new Error('Please choose an image file (JPG, PNG, or WebP).');
@@ -500,7 +526,7 @@ export async function uploadBookMemoryImage(
   }
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
   const storageRef = ref(
-    storage,
+    requireStorage(),
     `users/${uid}/books/${bookId}/memories/${Date.now()}_${safeName}`,
   );
   await uploadBytes(storageRef, file, {contentType: file.type});
@@ -508,7 +534,7 @@ export async function uploadBookMemoryImage(
 }
 
 export async function uploadAvatarImage(file: File): Promise<string> {
-  const uid = auth.currentUser?.uid;
+  const uid = requireAuth().currentUser?.uid;
   if (!uid) throw new Error('Sign in with Google to upload an avatar.');
   if (!file.type.startsWith('image/')) {
     throw new Error('Please choose an image file.');
@@ -517,7 +543,7 @@ export async function uploadAvatarImage(file: File): Promise<string> {
     throw new Error('Avatar image must be smaller than 5 MB.');
   }
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
-  const storageRef = ref(storage, `users/${uid}/avatar/${Date.now()}_${safeName}`);
+  const storageRef = ref(requireStorage(), `users/${uid}/avatar/${Date.now()}_${safeName}`);
   await uploadBytes(storageRef, file, {contentType: file.type});
   return getDownloadURL(storageRef);
 }
