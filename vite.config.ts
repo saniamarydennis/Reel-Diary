@@ -6,12 +6,34 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   const basePath = process.env.VITE_BASE_PATH || '/';
+  const firebaseConfigPath = path.resolve(__dirname, 'firebase-applet-config.json');
+  const VIRTUAL_FB_ID = 'virtual:firebase-config';
+  const RESOLVED_VIRTUAL_FB_ID = '\0' + VIRTUAL_FB_ID;
 
   return {
     base: basePath,
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'optional-firebase-config',
+        resolveId(id: string) {
+          if (id === VIRTUAL_FB_ID) {
+            return RESOLVED_VIRTUAL_FB_ID;
+          }
+          return null;
+        },
+        load(id: string) {
+          if (id !== RESOLVED_VIRTUAL_FB_ID) {
+            return null;
+          }
+          if (fs.existsSync(firebaseConfigPath)) {
+            const raw = fs.readFileSync(firebaseConfigPath, 'utf-8');
+            return `export default ${raw};`;
+          }
+          return 'export default null;';
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
